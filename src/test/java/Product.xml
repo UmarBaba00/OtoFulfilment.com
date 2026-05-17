@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Product Suite">
+	<test name="Product Tests">
+		<classes>
+			<class name="Product.AddMarketplaceSKU" />
+			<class name="Product.AddProduct" />
+			<class name="Product.AddProductImage" />
+			<class name="Product.AddProductProductTab" />
+			<class name="Product.AddProductStockByPriority" />
+			<class name="Product.AddProductStockBySellBy" />
+			<class name="Product.DeleteMarketplaceSKU" />
+			<class name="Product.DeleteProduct" />
+			<class name="Product.DuplicateSKU" />
+			<class name="Product.EditMarketplaceSKU" />
+			<class name="Product.EditProduct" />
+			<class name="Product.EditProductStockByPriority" />
+			<class name="Product.EditProductStockBySellBy" />
+			<class name="Product.ExportProducts" />
+			<class name="Product.ProductComposition" />
+			<class name="Product.SearchProduct" />
+			<class name="Product.SearchProductUsingBarcode" />
+		</classes>
+	</test>
+</suite>

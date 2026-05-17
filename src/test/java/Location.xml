@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Full Location Test Suite">
+	<test name="Location Tests">
+		<classes>
+			<class name="Location.AddBin" />
+			<class name="Location.AddProductLocation" />
+			<class name="Location.DeleteLocation" />
+			<class name="Location.EditLocation" />
+		</classes>
+	</test>
+</suite>

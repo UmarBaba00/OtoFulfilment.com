@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Full Test Suite" parallel="false">
+    <!--<test name="Login Tests">
+
+        <classes>
+            <class name="Login.Login"/>
+        </classes>
+    </test> -->
+
+    <test name="Order Tests">
+        <classes>
+            <class name="Order.AddOrder"/>
+            <class name="Order.AssignCourier"/>
+            <class name="Order.DeleteOrder"/>
+            <class name="Order.EditOrder"/>
+            <class name="Order.ExportOrder"/>
+            <class name="Order.MergeOrder"/>
+            <class name="Order.MergeOrderHistory"/>
+            <class name="Order.OrderDispatch"/>
+            <class name="Order.PickOrders"/>
+            <class name="Order.SearchIdentifier"/>
+            <class name="Order.SplitOrder"/>
+            <class name="Order.SplitOrderHistory"/>
+        </classes>
+    </test>
+
+    <!--  <test name="Utility Tests">
+        <classes>
+            <class name="Utility.UtilityClass"/>
+        </classes>
+    </test> -->
+</suite>

@@ -1,0 +1,144 @@
+name: Smoke Test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 20
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: 20
+
+      - name: Install Google Chrome
+        run: |
+          sudo apt update
+          sudo apt install -y google-chrome-stable
+          google-chrome --version
+
+      - name: Install ChromeDriver
+        run: |
+          sudo apt install -y chromium-chromedriver
+          chromedriver --version
+
+      - name: Resolve Dependencies
+        run: mvn dependency:resolve
+
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 20
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: 20
+
+      - name: Install Google Chrome
+        run: |
+          sudo apt update
+          sudo apt install -y google-chrome-stable
+          google-chrome --version
+
+      - name: Install ChromeDriver
+        run: |
+          sudo apt install -y chromium-chromedriver
+          chromedriver --version
+
+      - name: Install `xmllint` for XML parsing
+        run: sudo apt-get install -y libxml2-utils
+
+      - name: Clean Up Old Test Results
+        run: rm -rf target/test-output target/surefire-reports || true
+
+      - name: Run All Selenium Tests
+        run: mvn clean test --batch-mode --fail-at-end -Dsurefire.useFile=false
+
+      - name: Debug Test Output Directory
+        run: |
+          echo "Checking test-output directory..."
+          ls -R target/test-output/ || echo "⚠️ Directory not found!"
+
+      - name: Find Test Results
+        run: |
+          echo "Looking for testng-results.xml..."
+          find target -name "testng-results.xml" || echo "⚠️ No test results found!"
+
+      - name: Publish Test Summary in GitHub Actions
+        if: always()
+        run: |
+          set +e
+          SUMMARY_FILE=$GITHUB_STEP_SUMMARY
+          echo "## ✅ Test Execution Summary" >> "$SUMMARY_FILE"
+          TESTNG_RESULTS="target/test-output/testng-results.xml"
+
+          if [[ -f "$TESTNG_RESULTS" ]]; then
+            TOTAL=$(xmllint --xpath 'string(/testng-results/@total)' "$TESTNG_RESULTS" 2>/dev/null || echo "0")
+            PASSED=$(xmllint --xpath 'string(/testng-results/@passed)' "$TESTNG_RESULTS" 2>/dev/null || echo "0")
+            FAILED=$(xmllint --xpath 'string(/testng-results/@failed)' "$TESTNG_RESULTS" 2>/dev/null || echo "0")
+            SKIPPED=$(xmllint --xpath 'string(/testng-results/@skipped)' "$TESTNG_RESULTS" 2>/dev/null || echo "0")
+
+            echo "**Total Tests Run:** $TOTAL" >> "$SUMMARY_FILE"
+            echo "**Passed:** $PASSED ✅" >> "$SUMMARY_FILE"
+            echo "**Failed:** $FAILED ❌" >> "$SUMMARY_FILE"
+            echo "**Skipped:** $SKIPPED ⚠️" >> "$SUMMARY_FILE"
+            echo "" >> "$SUMMARY_FILE"
+
+            echo "### ✅ Passed Test Cases" >> "$SUMMARY_FILE"
+            PASSED_TESTS=$(xmllint --xpath '//testng-results/suite/test/class/test-method[@status="PASS"]/@name' "$TESTNG_RESULTS" 2>/dev/null | sed 's/name="//g' | tr ' ' '\n' | sed 's/"//g' | grep -Ev '^(setUp|tearDown)$')
+            if [[ -n "$PASSED_TESTS" ]]; then
+              echo "$PASSED_TESTS" | awk '{print "- " $0}' >> "$SUMMARY_FILE"
+            else
+              echo "None" >> "$SUMMARY_FILE"
+            fi
+
+            echo "" >> "$SUMMARY_FILE"
+            echo "### ❌ Failed Test Cases with Error Details" >> "$SUMMARY_FILE"
+
+            FAILED_CASES=$(xmllint --xpath '//testng-results/suite/test/class/test-method[@status="FAIL"]' "$TESTNG_RESULTS" 2>/dev/null || echo "")
+            if [[ -n "$FAILED_CASES" ]]; then
+              xmllint --xpath '//testng-results/suite/test/class/test-method[@status="FAIL"]' "$TESTNG_RESULTS" \
+              | sed 's/></>\n</g' \
+              | awk -F\" '
+                /test-method/{name=$2}
+                /exception/{getline; msg=$0; sub(/.*<message>/,"",msg); sub(/<\/message>.*/,"",msg);
+                            getline; trace=$0; sub(/.*<full-stacktrace>/,"",trace); sub(/<\/full-stacktrace>.*/,"",trace);
+                            split(trace, arr, "\n");
+                            out=""; for (i=1; i<=length(arr) && i<=12; i++) out=out arr[i] "\n";
+                            if (length(arr) > 12) out=out "...(truncated)...\n";
+                            print "- " name ":\n" msg "\n```\n" out "```"}' \
+              >> "$SUMMARY_FILE"
+            else
+              echo "None" >> "$SUMMARY_FILE"
+            fi
+          else
+            echo "**No test results found.**" >> "$SUMMARY_FILE"
+          fi
+          exit 0
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test Reports
+          path: |
+            target/test-output/**
+            target/surefire-reports/**
+          if-no-files-found: warn

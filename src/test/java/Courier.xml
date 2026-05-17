@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Full Courier Test Suite">
+    <test name="Courier Tests">
+        <classes>
+            <class name="Courier.CourierIntegration"/>
+            <class name="Courier.DeleteCourier"/>
+            <class name="Courier.EditCourier"/>
+            <class name="Courier.ViewCourierList"/>
+        </classes>
+    </test>
+</suite>

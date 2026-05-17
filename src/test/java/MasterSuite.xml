@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Master Test Suite" parallel="false">
+
+	<suite-files>
+		<suite-file path="src/test/java/Courier.xml" />
+		<suite-file path="src/test/java/Location.xml"/>
+		<suite-file path="src/test/java/Login.xml"/>
+		<suite-file path="src/test/java/Marketplace.xml" />
+		<suite-file path="src/test/java/Order.xml" />
+		<suite-file path="src/test/java/Product.xml" />
+		<suite-file path="src/test/java/PurchaseOrder.xml"/>
+		<suite-file path="src/test/java/Supplier.xml"/>
+	</suite-files>
+
+</suite>

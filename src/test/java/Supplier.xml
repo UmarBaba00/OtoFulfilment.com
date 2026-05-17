@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Full Supplier Test Suite">
+    <test name="Supplier Tests">
+        <classes>
+            <class name="Supplier.AddSupplier"/>
+            <class name="Supplier.DeleteSupplier"/>
+            <class name="Supplier.EditSupplier"/>
+        </classes>
+    </test>
+</suite>

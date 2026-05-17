@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Full MArketplace Test Suite">
+	<test name="Marketplace Tests">
+		<classes>
+			<class name="Marketplace.DeleteMarketplace" />
+			<class name="Marketplace.EditConfig" />
+			<class name="Marketplace.EditConfigShopify" />
+			<class name="Marketplace.MarketplaceIntegration" />
+			<class name="Marketplace.MarketplaceLogo" />
+			<class name="Marketplace.ShopifyMarketplaceIntegration" />
+			<class name="Marketplace.VerifyExistingMarketplace" />
+			<class name="Marketplace.ViewMarketplaceList" />
+		</classes>
+	</test>
+</suite>
